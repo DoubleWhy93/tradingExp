@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "trading-exp"
+version = "0.1.0"
+description = "Small IBKR market watching jobs."
+requires-python = ">=3.11"
+dependencies = [
+    "ib_insync>=0.9.86",
+    "tzdata>=2024.1",
+    "matplotlib>=3.8",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8",
+]
+
+[project.scripts]
+market-watch = "trading_exp.cli:main"
+breakout-watch = "trading_exp.breakout_cli:main"
+paper-trade = "trading_exp.paper_trade_cli:main"
+trade-hint-analysis = "trading_exp.trade_analysis_cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

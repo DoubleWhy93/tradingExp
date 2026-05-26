@@ -1,0 +1,57 @@
+# AI芯片
+NVDL
+AMDL
+INTW
+
+# 存储
+SNXX
+MUU
+MVLL
+
+# 光通信
+LITX
+AAOX
+AXTX
+
+# 算力
+CRWG
+NEBX
+IREX
+APLX
+CIFR
+
+# 电力设备
+NVTX
+BEX
+BLDP
+ENPH
+SEDG
+
+# 核电
+OKLL
+SMU
+
+# 量子
+IONX
+QBTX
+RGTI
+
+# 币股
+CRCA
+MSTX
+CONL
+
+# 稀土
+UAMY
+USAR
+CRML
+
+# 太空
+RBLX
+LUNR
+ASTX
+
+# 软件
+NOWL
+ZS
+CRWD

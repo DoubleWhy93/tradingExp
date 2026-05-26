@@ -1,0 +1,31 @@
+# Python virtual environments
+.venv*/
+venv/
+env/
+
+# Python bytecode and tool caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# Packaging output
+build/
+dist/
+*.egg-info/
+
+# Local environment values
+.env
+.env.*
+!.env.example
+
+# Local exported trade-message data
+/tradeHintWechat.json
+
+# Generated analysis artifacts
+/output/

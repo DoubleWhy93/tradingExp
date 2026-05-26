@@ -1,0 +1,426 @@
+[ibkr]
+host = "127.0.0.1"
+port = 7497
+client_id = 33
+exchange = "SMART"
+currency = "USD"
+
+[analysis]
+messages_file = "../tradeHintWechat.json"
+output_dir = "../output/trade_hint_analysis"
+message_timezone = "America/New_York"
+duration = "2 D"
+bar_size = "15 mins"
+what_to_show = "TRADES"
+use_rth = false
+chart_market_open = "09:30"
+chart_market_close = "16:00"
+context_sessions = 1
+volume_lookback = 20
+volume_multiplier = 2.0
+
+[[cases]]
+id = "tsll_2025_05_27"
+symbol = "TSLL"
+trading_date = "2025-05-27"
+
+[[cases]]
+id = "nvdl_2025_05_29"
+symbol = "NVDL"
+trading_date = "2025-05-29"
+
+[[cases]]
+id = "nvdl_2025_06_02"
+symbol = "NVDL"
+trading_date = "2025-06-02"
+
+[[cases]]
+id = "tsll_2025_06_03"
+symbol = "TSLL"
+trading_date = "2025-06-03"
+
+[[cases]]
+id = "mstx_2025_06_05"
+symbol = "MSTX"
+trading_date = "2025-06-05"
+
+[[cases]]
+id = "tsll_2025_06_13"
+symbol = "TSLL"
+trading_date = "2025-06-13"
+
+[[cases]]
+id = "smcx_2025_05_28"
+symbol = "SMCX"
+trading_date = "2025-05-28"
+
+[[cases]]
+id = "nne_2025_05_28"
+symbol = "NNE"
+trading_date = "2025-05-28"
+
+[[cases]]
+id = "joby_2025_05_28"
+symbol = "JOBY"
+trading_date = "2025-05-28"
+
+[[cases]]
+id = "ltbr_2025_05_29"
+symbol = "LTBR"
+trading_date = "2025-05-29"
+
+[[cases]]
+id = "soxs_2025_05_30"
+symbol = "SOXS"
+trading_date = "2025-05-30"
+
+[[cases]]
+id = "tsll_2025_05_30"
+symbol = "TSLL"
+trading_date = "2025-05-30"
+
+[[cases]]
+id = "soxs_2025_06_02"
+symbol = "SOXS"
+trading_date = "2025-06-02"
+
+[[cases]]
+id = "soxl_2025_06_03"
+symbol = "SOXL"
+trading_date = "2025-06-03"
+
+[[cases]]
+id = "mstz_2025_06_03"
+symbol = "MSTZ"
+trading_date = "2025-06-03"
+
+[[cases]]
+id = "apld_2025_06_03"
+symbol = "APLD"
+trading_date = "2025-06-03"
+
+[[cases]]
+id = "labu_2025_06_04"
+symbol = "LABU"
+trading_date = "2025-06-04"
+
+[[cases]]
+id = "u_2025_06_04"
+symbol = "U"
+trading_date = "2025-06-04"
+
+[[cases]]
+id = "labd_2025_06_05"
+symbol = "LABD"
+trading_date = "2025-06-05"
+
+[[cases]]
+id = "zena_2025_06_05"
+symbol = "ZENA"
+trading_date = "2025-06-05"
+
+[[cases]]
+id = "clcr_2025_06_05"
+symbol = "CLCR"
+market_symbol = "CRCL"
+trading_date = "2025-06-05"
+
+[[cases]]
+id = "crcl_2025_06_05"
+symbol = "CRCL"
+trading_date = "2025-06-05"
+
+[[cases]]
+id = "apld_2025_06_05"
+symbol = "APLD"
+trading_date = "2025-06-05"
+
+[[cases]]
+id = "pdyn_2025_06_05"
+symbol = "PDYN"
+trading_date = "2025-06-05"
+
+[[cases]]
+id = "soxl_2025_06_05"
+symbol = "SOXL"
+trading_date = "2025-06-05"
+
+[[cases]]
+id = "crcl_2025_06_06"
+symbol = "CRCL"
+trading_date = "2025-06-06"
+
+[[cases]]
+id = "soxl_2025_06_09"
+symbol = "SOXL"
+trading_date = "2025-06-09"
+
+[[cases]]
+id = "tsll_2025_06_09"
+symbol = "TSLL"
+trading_date = "2025-06-09"
+
+[[cases]]
+id = "smcx_2025_06_10"
+symbol = "SMCX"
+trading_date = "2025-06-10"
+
+[[cases]]
+id = "smcs_2025_06_10"
+symbol = "SMCS"
+trading_date = "2025-06-10"
+
+[[cases]]
+id = "labu_2025_06_10"
+symbol = "LABU"
+trading_date = "2025-06-10"
+
+[[cases]]
+id = "qubt_2025_06_11"
+symbol = "QUBT"
+trading_date = "2025-06-11"
+
+[[cases]]
+id = "crcl_2025_06_11"
+symbol = "CRCL"
+trading_date = "2025-06-11"
+
+[[cases]]
+id = "voyg_2025_06_11"
+symbol = "VOYG"
+trading_date = "2025-06-11"
+
+[[cases]]
+id = "soxl_2025_06_11"
+symbol = "SOXL"
+trading_date = "2025-06-11"
+
+[[cases]]
+id = "nvdl_2025_06_12"
+symbol = "NVDL"
+trading_date = "2025-06-12"
+
+[[cases]]
+id = "tsll_2025_06_12"
+symbol = "TSLL"
+trading_date = "2025-06-12"
+
+[[cases]]
+id = "chym_2025_06_12"
+symbol = "CHYM"
+trading_date = "2025-06-12"
+
+[[cases]]
+id = "crcl_2025_06_12"
+symbol = "CRCL"
+trading_date = "2025-06-12"
+
+[[cases]]
+id = "crcl_2025_06_13"
+symbol = "CRCL"
+trading_date = "2025-06-13"
+
+[[cases]]
+id = "airo_2025_06_13"
+symbol = "AIRO"
+trading_date = "2025-06-13"
+
+[[cases]]
+id = "soxs_2025_06_13"
+symbol = "SOXS"
+trading_date = "2025-06-13"
+
+[[cases]]
+id = "soxs_2025_06_16"
+symbol = "SOXS"
+trading_date = "2025-06-16"
+
+[[cases]]
+id = "nvdl_2025_06_16"
+symbol = "NVDL"
+trading_date = "2025-06-16"
+
+[[cases]]
+id = "soxl_2025_06_16"
+symbol = "SOXL"
+trading_date = "2025-06-16"
+
+[[cases]]
+id = "soxl_2025_06_17"
+symbol = "SOXL"
+trading_date = "2025-06-17"
+
+[[cases]]
+id = "husa_2025_06_18"
+symbol = "HUSA"
+trading_date = "2025-06-18"
+
+[[cases]]
+id = "tsll_2025_06_18"
+symbol = "TSLL"
+trading_date = "2025-06-18"
+
+[[cases]]
+id = "soxs_2025_06_18"
+symbol = "SOXS"
+trading_date = "2025-06-18"
+
+[[cases]]
+id = "apps_2025_06_18"
+symbol = "APPS"
+trading_date = "2025-06-18"
+
+[[cases]]
+id = "nvdl_2025_06_20"
+symbol = "NVDL"
+trading_date = "2025-06-20"
+
+[[cases]]
+id = "tsll_2025_06_20"
+symbol = "TSLL"
+trading_date = "2025-06-20"
+
+[[cases]]
+id = "crcl_2025_06_20"
+symbol = "CRCL"
+trading_date = "2025-06-20"
+
+[[cases]]
+id = "srm_2025_06_23"
+symbol = "SRM"
+trading_date = "2025-06-23"
+
+[[cases]]
+id = "tsll_2025_06_23"
+symbol = "TSLL"
+trading_date = "2025-06-23"
+
+[[cases]]
+id = "mstx_2025_06_23"
+symbol = "MSTX"
+trading_date = "2025-06-23"
+
+[[cases]]
+id = "crcl_2025_06_23"
+symbol = "CRCL"
+trading_date = "2025-06-23"
+
+[[cases]]
+id = "orcl_2025_06_23"
+symbol = "ORCL"
+trading_date = "2025-06-23"
+
+[[cases]]
+id = "mstx_2025_06_25"
+symbol = "MSTX"
+trading_date = "2025-06-25"
+
+[[cases]]
+id = "smcx_2025_06_25"
+symbol = "SMCX"
+trading_date = "2025-06-25"
+
+[[cases]]
+id = "tsll_2025_06_25"
+symbol = "TSLL"
+trading_date = "2025-06-25"
+
+[[cases]]
+id = "nbis_2025_06_25"
+symbol = "NBIS"
+trading_date = "2025-06-25"
+
+[[cases]]
+id = "crwv_2025_06_25"
+symbol = "CRWV"
+trading_date = "2025-06-25"
+
+[[cases]]
+id = "crcl_2025_06_26"
+symbol = "CRCL"
+trading_date = "2025-06-26"
+
+[[cases]]
+id = "mstx_2025_06_26"
+symbol = "MSTX"
+trading_date = "2025-06-26"
+
+[[cases]]
+id = "cyn_2025_06_26"
+symbol = "CYN"
+trading_date = "2025-06-26"
+
+[[cases]]
+id = "ltbr_2025_05_28"
+symbol = "LTBR"
+trading_date = "2025-05-28"
+
+[[cases]]
+id = "ionq_2025_05_30"
+symbol = "IONQ"
+trading_date = "2025-05-30"
+
+[[cases]]
+id = "u_2025_05_30"
+symbol = "U"
+trading_date = "2025-05-30"
+
+[[cases]]
+id = "tem_2025_06_05"
+symbol = "TEM"
+trading_date = "2025-06-05"
+
+[[cases]]
+id = "soxl_2025_06_10"
+symbol = "SOXL"
+trading_date = "2025-06-10"
+
+[[cases]]
+id = "oklo_2025_06_12"
+symbol = "OKLO"
+trading_date = "2025-06-12"
+
+[[cases]]
+id = "crwv_2025_06_17"
+symbol = "CRWV"
+trading_date = "2025-06-17"
+
+[[cases]]
+id = "qubt_2025_06_17"
+symbol = "QUBT"
+trading_date = "2025-06-17"
+
+[[cases]]
+id = "corz_2025_06_27"
+symbol = "CORZ"
+trading_date = "2025-06-27"
+
+[[cases]]
+id = "crcl_2025_06_27"
+symbol = "CRCL"
+trading_date = "2025-06-27"
+
+[[cases]]
+id = "mstx_2025_06_27"
+symbol = "MSTX"
+trading_date = "2025-06-27"
+
+[[cases]]
+id = "soxl_2025_06_27"
+symbol = "SOXL"
+trading_date = "2025-06-27"
+
+[[cases]]
+id = "qs_2025_06_27"
+symbol = "QS"
+trading_date = "2025-06-27"
+
+[[cases]]
+id = "nvdl_2025_06_27"
+symbol = "NVDL"
+trading_date = "2025-06-27"
+
+[[cases]]
+id = "smcx_2025_06_27"
+symbol = "SMCX"
+trading_date = "2025-06-27"

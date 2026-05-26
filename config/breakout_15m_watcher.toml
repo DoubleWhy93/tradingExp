@@ -1,0 +1,64 @@
+[ibkr]
+host = "127.0.0.1"
+port = 7497
+client_id = 32
+exchange = "SMART"
+currency = "USD"
+
+[watcher]
+symbols_file = "breakout_trade.txt"
+duration = "2 D"
+bar_size = "15 mins"
+what_to_show = "TRADES"
+use_rth = false
+format = "text"
+
+# V1 trade-plan rule:
+# trigger entry when price trades above the preceding 15-minute high by this
+# buffer; initial stop is that preceding candle's low. Total shares are limited
+# by both floor(position_budget / entry) and the configured maximum stop-loss
+# amount. The target leg exits at 1R; the runner leg has no fixed reward
+# target. Both share the initial stop; after target one, the runner stop moves
+# to entry.
+# Bars include extended-hours data, so the previous candle may be outside RTH.
+#
+# Volume context:
+# - market-opening candle compares to the previous trading day's opening volume
+# - other candles compare to average prior volume over volume_lookback bars
+# Current evidence does not support mandatory 2.0x confirmation, so the V1
+# plan reports volume but does not use it as an entry gate.
+breakout_buffer_pct = 0.0
+volume_lookback = 20
+volume_multiplier = 2.0
+min_volume = 1
+require_volume_confirmation = false
+
+# V1 sizing and per-symbol submission limit:
+# - maximum deployed capital for each new symbol = position_budget
+# - maximum initial stop loss = max_loss_pct_of_position of position_budget
+# - total planned shares are the smaller of the budget-limited and
+#   stop-loss-limited share counts
+position_budget = 10000.0
+max_loss_pct_of_position = 2.0
+
+[schedule]
+loop = true
+interval_minutes = 5
+timezone = "America/New_York"
+market_open = "09:30"
+market_close = "16:00"
+run_immediately = true
+
+[execution]
+# Paper order settings used only with the explicit --submit-paper flag.
+# Keep this distinct from the scan client_id because the same process keeps
+# scanning while it manages a submitted order.
+client_id = 34
+outside_rth = false
+
+# Paper trader entry scans always continue while the process runs. Adjust this
+# cadence and window to restrict when new V1 entries may be detected.
+interval_minutes = 5
+scan_start = "09:30"
+scan_end = "16:00"
+run_immediately = true

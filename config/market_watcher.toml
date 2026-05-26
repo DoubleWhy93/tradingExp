@@ -1,0 +1,24 @@
+[ibkr]
+host = "127.0.0.1"
+port = 7497
+client_id = 31
+exchange = "SMART"
+currency = "USD"
+
+[watcher]
+symbols_file = "trend_following_trade.txt"
+ma_period = 7
+tolerance_pct = 0.5
+duration = "30 D"
+bar_size = "1 day"
+what_to_show = "TRADES"
+use_rth = true
+format = "text"
+
+[schedule]
+loop = true
+interval_minutes = 60
+timezone = "America/New_York"
+market_open = "09:30"
+market_close = "16:00"
+run_immediately = true
