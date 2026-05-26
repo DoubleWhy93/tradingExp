@@ -1,20 +1,10 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import datetime
 
 from trading_exp.breakout import V1PositionPlan
 from trading_exp.config import IBKRConfig, PaperExecutionConfig
-
-
-@dataclass(frozen=True)
-class OrderInstruction:
-    label: str
-    action: str
-    order_type: str
-    quantity: int
-    price: float
-    parent_label: str | None
-    transmit: bool
 
 
 @dataclass
@@ -26,72 +16,38 @@ class SubmittedPaperPlan:
     runner_stop_trade: object
 
 
-def build_order_instructions(plan: V1PositionPlan) -> list[OrderInstruction]:
-    return [
-        OrderInstruction(
-            "runner_entry",
-            "BUY",
-            "STP",
-            plan.runner_leg_quantity,
-            plan.entry_price,
-            None,
-            False,
-        ),
-        OrderInstruction(
-            "runner_stop",
-            "SELL",
-            "STP",
-            plan.runner_leg_quantity,
-            plan.initial_stop_price,
-            "runner_entry",
-            True,
-        ),
-        OrderInstruction(
-            "target_entry",
-            "BUY",
-            "STP",
-            plan.target_leg_quantity,
-            plan.entry_price,
-            None,
-            False,
-        ),
-        OrderInstruction(
-            "target_profit",
-            "SELL",
-            "LMT",
-            plan.target_leg_quantity,
-            plan.first_target_price,
-            "target_entry",
-            False,
-        ),
-        OrderInstruction(
-            "target_stop",
-            "SELL",
-            "STP",
-            plan.target_leg_quantity,
-            plan.initial_stop_price,
-            "target_entry",
-            True,
-        ),
-    ]
+def _format_good_till_date(expires_at: datetime) -> str:
+    if expires_at.tzinfo is None:
+        raise ValueError("entry_expires_at must be timezone-aware")
+    return expires_at.strftime("%Y%m%d %H:%M:%S ") + str(expires_at.tzinfo)
 
 
-def format_order_preview(symbol: str, plan: V1PositionPlan) -> str:
+def format_order_preview(
+    symbol: str,
+    plan: V1PositionPlan,
+    entry_expires_at: datetime | None = None,
+) -> str:
+    expiry = (
+        entry_expires_at.strftime("%Y-%m-%d %H:%M %Z")
+        if entry_expires_at is not None
+        else "session close"
+    )
     lines = [
         (
-            f"PAPER V1 PREVIEW {symbol}: entry stop={plan.entry_price:.2f}, "
+            f"PAPER V1 PREVIEW {symbol}: limit entry @ {plan.entry_price:.2f} on pullback, "
             f"initial stop={plan.initial_stop_price:.2f}, "
-            f"max loss={plan.planned_initial_loss:.2f}/{plan.max_loss_amount:.2f}"
+            f"max loss={plan.planned_initial_loss:.2f}/{plan.max_loss_amount:.2f}, "
+            f"entry valid until {expiry}"
         ),
         (
-            f"  runner: BUY STP {plan.runner_leg_quantity} @ {plan.entry_price:.2f}; "
+            f"  runner: BUY LMT {plan.runner_leg_quantity} @ {plan.entry_price:.2f}; "
             f"SELL STP {plan.runner_leg_quantity} @ {plan.initial_stop_price:.2f}; "
             f"move stop to {plan.stop_after_first_target:.2f} after target fill"
         ),
         (
-            f"  target: BUY STP {plan.target_leg_quantity} @ {plan.entry_price:.2f}; "
-            f"SELL LMT {plan.target_leg_quantity} @ {plan.first_target_price:.2f}; "
-            f"SELL STP {plan.target_leg_quantity} @ {plan.initial_stop_price:.2f}"
+            f"  target: BUY LMT {plan.target_leg_quantity} @ {plan.entry_price:.2f}; "
+            f"SELL LMT {plan.target_leg_quantity} @ {plan.first_target_price:.2f} (OCA); "
+            f"SELL STP {plan.target_leg_quantity} @ {plan.initial_stop_price:.2f} (OCA)"
         ),
     ]
     return "\n".join(lines)
@@ -128,6 +84,7 @@ class IBKRPaperV1Trader:
         symbol: str,
         plan: V1PositionPlan,
         max_position_value: float,
+        entry_expires_at: datetime,
     ) -> SubmittedPaperPlan:
         if self._ib is None:
             raise RuntimeError("IBKRPaperV1Trader must be used as a context manager")
@@ -143,38 +100,83 @@ class IBKRPaperV1Trader:
             self._ibkr_config.currency,
         )
         self._ib.qualifyContracts(contract)
-        instructions = build_order_instructions(plan)
-        order_ids = {
-            instruction.label: self._ib.client.getReqId()
-            for instruction in instructions
-        }
-        trades: dict[str, object] = {}
-        for instruction in instructions:
-            order_fields = dict(
-                orderId=order_ids[instruction.label],
-                action=instruction.action,
-                orderType=instruction.order_type,
-                totalQuantity=instruction.quantity,
-                tif="DAY",
-                parentId=order_ids[instruction.parent_label] if instruction.parent_label else 0,
-                transmit=instruction.transmit,
-                outsideRth=self._execution_config.outside_rth,
-                orderRef=f"{reference}:{instruction.label}",
+        good_till = _format_good_till_date(entry_expires_at)
+
+        target_orders = list(
+            self._ib.bracketOrder(
+                action="BUY",
+                quantity=plan.target_leg_quantity,
+                limitPrice=plan.entry_price,
+                takeProfitPrice=plan.first_target_price,
+                stopLossPrice=plan.initial_stop_price,
             )
-            if instruction.order_type == "STP":
-                order_fields["auxPrice"] = instruction.price
-            else:
-                order_fields["lmtPrice"] = instruction.price
-            order = Order(**order_fields)
-            trades[instruction.label] = self._ib.placeOrder(contract, order)
+        )
+        target_parent, target_profit, target_stop = target_orders
+        target_oca_group = f"{reference}:target_exits"
+        target_parent.tif = "GTD"
+        target_parent.goodTillDate = good_till
+        target_parent.outsideRth = self._execution_config.outside_rth
+        target_parent.orderRef = f"{reference}:target_entry"
+        for child, label in (
+            (target_profit, "target_profit"),
+            (target_stop, "target_stop"),
+        ):
+            child.tif = "DAY"
+            child.outsideRth = self._execution_config.outside_rth
+            child.orderRef = f"{reference}:{label}"
+            child.ocaGroup = target_oca_group
+            child.ocaType = 1
+
+        placed = self._place_group(contract, target_orders)
+
+        runner_parent_id = self._ib.client.getReqId()
+        runner_parent = Order(
+            orderId=runner_parent_id,
+            action="BUY",
+            orderType="LMT",
+            totalQuantity=plan.runner_leg_quantity,
+            lmtPrice=plan.entry_price,
+            tif="GTD",
+            goodTillDate=good_till,
+            transmit=False,
+            outsideRth=self._execution_config.outside_rth,
+            orderRef=f"{reference}:runner_entry",
+        )
+        runner_stop = Order(
+            orderId=self._ib.client.getReqId(),
+            action="SELL",
+            orderType="STP",
+            totalQuantity=plan.runner_leg_quantity,
+            auxPrice=plan.initial_stop_price,
+            parentId=runner_parent_id,
+            tif="DAY",
+            transmit=True,
+            outsideRth=self._execution_config.outside_rth,
+            orderRef=f"{reference}:runner_stop",
+        )
+        runner_placed = self._place_group(contract, [runner_parent, runner_stop])
 
         return SubmittedPaperPlan(
             symbol=symbol,
             reference=reference,
-            target_profit_trade=trades["target_profit"],
-            target_stop_trade=trades["target_stop"],
-            runner_stop_trade=trades["runner_stop"],
+            target_profit_trade=placed[1],
+            target_stop_trade=placed[2],
+            runner_stop_trade=runner_placed[1],
         )
+
+    def _place_group(self, contract, orders) -> list:
+        placed: list = []
+        try:
+            for order in orders:
+                placed.append(self._ib.placeOrder(contract, order))
+        except Exception:
+            for trade in placed:
+                try:
+                    self._ib.cancelOrder(trade.order)
+                except Exception:
+                    pass
+            raise
+        return placed
 
     def _validate_new_entry(
         self,
@@ -204,20 +206,6 @@ class IBKRPaperV1Trader:
         if symbol in pending_symbols:
             raise RuntimeError(f"existing IBKR paper order already open for {symbol}")
 
-    def monitor_until_target_resolution(
-        self,
-        submitted: SubmittedPaperPlan,
-        plan: V1PositionPlan,
-    ) -> str:
-        if self._ib is None:
-            raise RuntimeError("IBKRPaperV1Trader must be used as a context manager")
-
-        while True:
-            self._ib.sleep(1)
-            resolution = self.poll_target_resolution(submitted, plan)
-            if resolution is not None:
-                return resolution
-
     def poll_target_resolution(
         self,
         submitted: SubmittedPaperPlan,
@@ -226,17 +214,64 @@ class IBKRPaperV1Trader:
         if self._ib is None:
             raise RuntimeError("IBKRPaperV1Trader must be used as a context manager")
 
-        if submitted.target_profit_trade.filled() >= plan.target_leg_quantity:
-            runner_stop = submitted.runner_stop_trade.order
-            runner_stop.auxPrice = plan.stop_after_first_target
-            self._ib.placeOrder(submitted.runner_stop_trade.contract, runner_stop)
+        target_profit = submitted.target_profit_trade
+        target_stop = submitted.target_stop_trade
+        runner_stop = submitted.runner_stop_trade
+
+        target_filled = (
+            target_profit is not None
+            and target_profit.filled() >= plan.target_leg_quantity
+        )
+        if (
+            not target_filled
+            and target_profit is None
+            and target_stop is None
+            and runner_stop.order.auxPrice == plan.stop_after_first_target
+        ):
+            target_filled = True
+
+        if target_filled:
+            if runner_stop.order.auxPrice != plan.stop_after_first_target:
+                runner_stop.order.auxPrice = plan.stop_after_first_target
+                self._ib.placeOrder(runner_stop.contract, runner_stop.order)
             return (
                 f"Target leg filled; runner stop moved to "
                 f"{plan.stop_after_first_target:.2f}."
             )
-        if submitted.target_stop_trade.filled() >= plan.target_leg_quantity:
-            return "Target leg stopped out; runner stop remains at the initial stop."
+        if (
+            target_stop is not None
+            and target_stop.filled() >= plan.target_leg_quantity
+        ):
+            return "Target leg stopped out at the initial stop."
         return None
+
+    def reattach(self, reference: str, symbol: str) -> SubmittedPaperPlan | None:
+        if self._ib is None:
+            raise RuntimeError("IBKRPaperV1Trader must be used as a context manager")
+
+        found = self._find_trades_by_reference(reference)
+        runner_stop = found.get("runner_stop")
+        if runner_stop is None or runner_stop.isDone():
+            return None
+        return SubmittedPaperPlan(
+            symbol=symbol.upper(),
+            reference=reference,
+            target_profit_trade=found.get("target_profit"),
+            target_stop_trade=found.get("target_stop"),
+            runner_stop_trade=runner_stop,
+        )
+
+    def _find_trades_by_reference(self, reference: str) -> dict[str, object]:
+        prefix = reference + ":"
+        found: dict[str, object] = {}
+        for trade in self._ib.trades():
+            ref = getattr(trade.order, "orderRef", "") or ""
+            if not ref.startswith(prefix):
+                continue
+            label = ref[len(prefix):]
+            if label not in found:
+                found[label] = trade
+        return found
 
 
 def _plan_reference(symbol: str, plan: V1PositionPlan) -> str:

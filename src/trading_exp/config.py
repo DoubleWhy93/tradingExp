@@ -61,6 +61,8 @@ class PaperExecutionConfig:
     scan_start: str = "09:30"
     scan_end: str = "16:00"
     run_immediately: bool = True
+    entry_lifetime_minutes: int = 120
+    state_file: Path = Path("output/paper_trade_state.json")
 
 
 @dataclass(frozen=True)
@@ -200,4 +202,11 @@ def _load_paper_execution(raw: dict) -> PaperExecutionConfig:
         run_immediately=bool(
             execution.get("run_immediately", PaperExecutionConfig.run_immediately)
         ),
+        entry_lifetime_minutes=int(
+            execution.get(
+                "entry_lifetime_minutes",
+                PaperExecutionConfig.entry_lifetime_minutes,
+            )
+        ),
+        state_file=Path(str(execution.get("state_file", PaperExecutionConfig.state_file))),
     )
